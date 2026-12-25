@@ -458,13 +458,17 @@ os.replace(tmp, path)
         }
 
         # Уже стоит метод-основа KOROBEINIKOV AI: два набора одних правил и охраны мешают друг другу. Прежний только выключаем
-        # (вернуть: claude plugin enable osnova@korobeinikov-ai-windows), и только когда новый точно включён.
+        # (вернуть: сначала claude plugin disable osnova@atai-ai-windows, потом claude plugin enable osnova@korobeinikov-ai-windows),
+        # и только когда новый точно включён. Прежнего нет, а состояние не прочиталось (старый Claude) - установку не держим.
         $old = 'korobeinikov-ai-windows'
+        $estOld = $list.Text -match [regex]::Escape($old)
         if ((Get-Vkl $S.Paket) -ne 'da') { $null = Invoke-Claude @('plugin', 'enable', $S.Paket) }
-        if ((Get-Vkl $S.Paket) -ne 'da') { Stop-Install 'Пакет ATAI AI стоит, но не включился.' 'запустите установку ещё раз.' }
+        $v = Get-Vkl $S.Paket
+        if ($v -eq 'net' -or ($v -ne 'da' -and $estOld)) { Stop-Install 'Пакет ATAI AI стоит, но не включился.' 'запустите установку ещё раз.' }
         if ((Get-Vkl $stroka) -eq 'net') { $null = Invoke-Claude @('plugin', 'enable', $stroka) }
         foreach ($n in 'osnova', 'stroka') {
             $id = "$n@$old"
+            if (-not $estOld) { continue }
             $v = Get-Vkl $id
             if ($v -eq 'net') { continue }
             if ($v -eq 'da') { $null = Invoke-Claude @('plugin', 'disable', $id) }
